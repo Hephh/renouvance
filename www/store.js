@@ -9,7 +9,7 @@ const Store=(()=>{
  const read=k=>localStorage.getItem(at(k))||'';
  function write(k,text){
   try{if(text)localStorage.setItem(at(k),text);else localStorage.removeItem(at(k));}
-  catch(e){throw Error('Enregistrement impossible. Vérifie l’espace libre du téléphone.');}
+  catch(e){throw Error('Enregistrement impossible. Espace de stockage peut-être insuffisant.');}
   mirror();
  }
  function mirror(){if(!Native)return;clearTimeout(timer);timer=setTimeout(flush,250);}

@@ -5,7 +5,7 @@
   "description": "Comptes et stock Renouvance, avec scan des codes-barres",
   "scripts": {
     "start": "node tools/serve.cjs 8080",
-    "test": "node tools/check.cjs && node tools/test-scan.cjs && node tools/test-sync.cjs",
+    "test": "node tools/check.cjs && node tools/test-scan.cjs && node tools/test-stock.cjs && node tools/test-sync.cjs",
     "icons": "node tools/icons.cjs",
     "sync": "cap sync"
   },

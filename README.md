@@ -1,55 +1,62 @@
 # Renouvance · Comptes
 
-Ventes, achats, frais, stock et bilan, avec un catalogue vide au départ : chaque produit s’ajoute en scannant son code-barres. Pour iPhone, pour Android et dans un navigateur.
+Ventes, achats, frais, stock et bilan. Catalogue vide à l’installation, alimenté par scan de code-barres. iPhone, Android et navigateur.
 
-## Scanner
+## Scan
 
-Touche le bouton rond, au milieu de la barre du bas.
+Bouton central de la barre du bas. Trois usages, le dernier choisi est conservé :
 
-- **Code inconnu** : la fiche d’un nouveau produit s’ouvre, avec son code déjà rempli. Ajoute un nom et un prix, puis **Entrer en stock**.
-- **Code connu** : la fiche du produit s’ouvre, avec **Vendre** et **Acheter**.
-- Dans une vente ou un achat, **Scanner** choisit le produit.
+- **Ajouter du stock** : un scan, puis la quantité, le prix d’achat et le prix de vente.
+- **Vendre** : ouvre une vente avec le produit scanné.
+- **Fiche** : ouvre la fiche du produit.
 
-Sans caméra, saisis les chiffres imprimés sous les barres ou choisis une photo. Codes lus : EAN-13, EAN-8, UPC, Code 128, Code 39, ITF et DataMatrix. La lecture se fait sur le téléphone, aucune image n’en sort. **Chercher le nom sur Open Food Facts** envoie seulement le code, et seulement quand tu le demandes.
+Un code absent du catalogue ouvre la création du produit. Codes lus : EAN-13, EAN-8, UPC, Code 128, Code 39, ITF et DataMatrix, par la caméra, une photo ou une saisie manuelle. Lecture sur le téléphone, aucune image transmise. La recherche Open Food Facts est facultative et n’envoie que le code.
 
-## Fournitures
+## Références PiLeJe
 
-Étiquettes, sachets, cartons : ajoute-les dans **Stock**, **Fournitures**. Sur la fiche d’un produit, indique ensuite combien chaque vente en retire.
+174 boîtes (code-barres, nom, format) dans `www/references.js`. La liste préremplit la fiche d’un produit. Elle ne contient aucun prix et n’ajoute rien au catalogue.
 
-## Sauvegarder
+Codes relevés en décembre 2026 sur les fiches produit de [Pharma GDD](https://www.pharma-gdd.com/fr/pileje) et de la [Pharmacie des Drakkars](https://www.pharmaciedesdrakkars.com/marques/pileje). 94 codes figurent sur les deux sites, avec des noms concordants. Les autres proviennent d’un seul des deux. PiLeJe est une marque de son titulaire.
 
-Les comptes restent sur le téléphone. **Réglages**, **Sauvegarder mes comptes** crée un fichier lisible par toute personne qui l’ouvre : garde-le dans un endroit privé. Supprimer l’application efface ses comptes.
+## Prix
 
-**Synchronisation en direct** partage les comptes entre plusieurs téléphones, par une base Firebase gratuite qui t’appartient. Tout est chiffré avant de quitter le téléphone.
+Prix d’achat et prix de vente modifiables depuis la fiche du produit, à chaque entrée de stock, ou pour tout le catalogue dans **Stock**, **Prix**. Un changement de prix d’achat s’applique aux achats futurs, ou aussi aux achats passés saisis à l’ancien prix. Le coût du stock suit la méthode du coût moyen pondéré.
 
-## Installer sur un iPhone
+## Sauvegarde
+
+Comptes stockés sur le téléphone. **Réglages**, **Sauvegarder** produit un fichier non chiffré. La suppression de l’application efface les comptes.
+
+**Synchronisation** : comptes communs à plusieurs téléphones par une base Firebase privée, chiffrés avant envoi.
+
+## Installation sur iPhone
 
 Apple n’accepte que des applications signées.
 
-- **Avec un ordinateur** : dans l’onglet Actions de GitHub, ouvre la dernière exécution « Application iPhone » et télécharge `Renouvance-iPhone`. Installe le fichier `.ipa` avec Sideloadly ou AltStore et un identifiant Apple. Avec un compte gratuit, l’installation est à renouveler tous les 7 jours.
-- **Avec un compte Apple Developer** (payant) : ouvre `ios/App/App.xcodeproj` dans Xcode, choisis ton équipe, puis publie sur TestFlight.
-- **Version web** : le dossier `www` est une application web complète. Mise en ligne en `https`, elle s’ajoute à l’écran d’accueil depuis Safari et fonctionne sans réseau.
+- **Avec un ordinateur** : artefact `Renouvance-iPhone` de la dernière exécution « Application iPhone » (onglet Actions), à installer avec Sideloadly ou AltStore et un identifiant Apple. Renouvellement tous les 7 jours avec un compte gratuit.
+- **Compte Apple Developer** (payant) : `ios/App/App.xcodeproj` dans Xcode, puis TestFlight.
+- **Version web** : dossier `www`, à héberger en `https`. S’ajoute à l’écran d’accueil depuis Safari et fonctionne hors ligne.
 
-## Travailler sur le code
+## Développement
 
 ```bash
 npm ci
 npm start            # http://localhost:8080
-npm test             # calculs, scan avec une fausse caméra, synchronisation (Playwright et openssl)
+npm test             # calculs, scan, stock et prix, synchronisation (Playwright et openssl)
 npm run icons        # icônes et écrans d’ouverture, depuis le logo
 npx cap sync         # copie www dans les projets iOS et Android
 ```
 
-APK : `RENOUVANCE_KEY=chemin/renouvance-signature.p12 RENOUVANCE_CODE=… ./gradlew assembleRelease` dans `android`. Garde toujours la même clé, sinon Android refuse les mises à jour. La clé, son code et les sauvegardes de comptes ne doivent jamais entrer dans ce dépôt.
+APK : `RENOUVANCE_KEY=chemin/renouvance-signature.p12 RENOUVANCE_CODE=… ./gradlew assembleRelease` dans `android`. Même clé pour toutes les versions, sinon Android refuse les mises à jour. La clé, son code et les sauvegardes de comptes ne doivent jamais entrer dans ce dépôt.
 
-À chaque version, change le numéro dans `package.json`, `www/main.js`, `www/sw.js`, `android/app/build.gradle` et le projet Xcode.
+Numéro de version à changer dans `package.json`, `www/main.js`, `www/sw.js`, `android/app/build.gradle` et le projet Xcode.
 
 | Fichier de `www` | Rôle |
 | --- | --- |
 | `ledger.js` | Contrôle les comptes, calcule stock, coûts et marges, lit les codes |
+| `references.js` | Références PiLeJe |
 | `store.js` | Écrit les comptes et leur copie de secours |
 | `sync.js`, `share.js` | Synchronisation chiffrée et ses écrans |
 | `scan.js` | Caméra, photo et saisie du code |
-| `main.js`, `art.js`, `style.css` | Écrans, dessins et couleurs |
+| `main.js`, `art.js`, `style.css` | Écrans, logo et couleurs |
 
 Bibliothèques : [ZXing-C++](https://github.com/zxing-cpp/zxing-cpp) par [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) et [Capacitor](https://capacitorjs.com). Polices Marcellus et Montserrat, licence OFL.

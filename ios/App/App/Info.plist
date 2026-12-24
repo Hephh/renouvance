@@ -25,7 +25,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>La caméra sert à lire le code-barres de tes produits. Les images restent sur ton téléphone.</string>
+	<string>Lecture des codes-barres. Aucune image n’est enregistrée ni transmise.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

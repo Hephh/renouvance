@@ -1,7 +1,7 @@
 'use strict';
 /* Reads and checks a ledger, then replays it in date order to work out stock, costs and margins. */
 const L=(()=>{
-const PRICE_LIMIT=1000000000,ICONS=['capsule','leaf','drop','sun','moon','bolt','heart','box'];
+const PRICE_LIMIT=1000000000;
 function today(d=new Date()){
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 }
@@ -11,7 +11,7 @@ const blank=(kind,currency,fx)=>({id:id(),kind,pid:'',date:today(),currency,fx,q
 const initial=()=>({version:1,brand:'renouvance',fx:1.069,products:[],entries:[]});
 function newPrice(text,old){
  const s=String(text).trim();
- check(/^[0-9]+([.,][0-9]{1,2})?$/.test(s),'Indique un prix avec deux décimales au maximum.');
+ check(/^[0-9]+([.,][0-9]{1,2})?$/.test(s),'Prix invalide (deux décimales au maximum).');
  const [euros,fraction='']=s.split(/[.,]/);
  const amount=Number(euros)*100+Number(fraction.padEnd(2,'0'));
  check(whole(amount),'Le prix dépasse le plafond de 10 000 000 €.');
@@ -33,8 +33,8 @@ function code(text){
 const validCode=s=>typeof s==='string'&&(s===''||/^[\x21-\x7e]{3,48}$/.test(s));
 /** Explains what is wrong with a code typed by hand, else nothing. */
 function badCode(s){
- if(!s)return '';if(!validCode(s))return 'Utilise de 3 à 48 chiffres ou lettres.';
- return /^(\d{8}|\d{12,14})$/.test(s)&&!gtin(s)?'Un chiffre ne va pas. Vérifie le numéro sous les barres.':'';
+ if(!s)return '';if(!validCode(s))return 'De 3 à 48 chiffres ou lettres.';
+ return /^(\d{8}|\d{12,14})$/.test(s)&&!gtin(s)?'Code incorrect : clé de contrôle invalide.':'';
 }
 function validDate(v){return typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&!isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;}
 const validFX=x=>typeof x==='number'&&x>=0.01&&x<=100;
@@ -49,7 +49,8 @@ const needs=t=>[...(t.kind==='cost'?[]:[t.pid]),...Object.keys(t.uses||{})];
 function check(ok,msg='Le format de cette sauvegarde est incorrect.'){if(!ok)throw Error(msg);}
 function checkProduct(p){
  check(p&&key(p.id)&&txt(p.name,48)&&p.name.trim()&&txt(p.detail,70)&&validCode(p.code)&&typeof p.supply==='boolean');
- check(ICONS.includes(p.icon)&&whole(p.price)&&whole(p.low,1000000)&&validUses(p.uses)&&(!p.supply||!Object.keys(p.uses).length));
+ check(p.cost===undefined||whole(p.cost));
+ check(whole(p.price)&&whole(p.low,1000000)&&validUses(p.uses)&&(!p.supply||!Object.keys(p.uses).length));
 }
 /** The map holds the articles by name of record. */
 function checkEntry(t,products){
@@ -57,16 +58,16 @@ function checkEntry(t,products){
  check(validUses(t.uses)&&(t.kind==='sale'||!Object.keys(t.uses).length)&&needs(t).every(k=>products.has(k)));
  check(t.kind==='cost'?t.pid===''&&t.label.trim().length:t.kind!=='sale'||isItem(products.get(t.pid)));
  check(Object.keys(t.uses).every(k=>products.get(k).supply));
- check(validDate(t.date),'Vérifie la date de l’opération.');
+ check(validDate(t.date),'Date invalide.');
  check(['USD','EUR'].includes(t.currency)&&validFX(t.fx),'Le taux doit être compris entre 0,01 et 100.');
  check(whole(t.qty,1000000)&&t.qty>0,'La quantité doit être un entier positif.');
- check(whole(t.amount)&&whole(t.fee)&&whole(t.discount),'Vérifie les montants et les quantités.');
+ check(whole(t.amount)&&whole(t.fee)&&whole(t.discount),'Montant ou quantité invalide.');
  check(t.at===undefined||whole(t.at,Number.MAX_SAFE_INTEGER));check(t.by===undefined||key(t.by));
  check(t.kind==='sale'||(!t.discount&&!t.fee));
  check(t.kind!=='out'||(!t.amount&&t.paid));
  check(t.kind!=='sale'||t.discount<=t.qty*t.amount,'La remise dépasse le montant de la vente.');
  check(t.kind!=='sale'||t.fee<=t.qty*t.amount-t.discount,'Les frais dépassent le montant après remise.');
- check(t.kind!=='cost'||t.amount>0,'Indique le montant des frais.');
+ check(t.kind!=='cost'||t.amount>0,'Montant des frais obligatoire.');
  check(t.kind!=='sale'||t.qty*t.amount<=PRICE_LIMIT,'Le montant de cette vente est trop élevé.');
 }
 /** Two phones can create the same name while offline. Such a ledger stays readable, the forms refuse a new double. */
@@ -86,6 +87,15 @@ function amounts(t){
  let original=t.kind==='sale'?t.qty*t.amount-t.discount:t.amount;
  let gross=eur(t,original),net=eur(t,original-t.fee);
  return {gross,net,fee:gross-net,original};
+}
+/** Purchase price of one unit, in euro cents. */
+const unit=t=>Math.round(eur(t,t.amount)/t.qty);
+/** Past purchases entered at the purchase price that an article has now. */
+const sameBuys=(d,p)=>p.cost===undefined?[]:d.entries.filter(t=>t.kind==='buy'&&t.pid===p.id&&t.currency==='EUR'&&unit(t)===p.cost);
+/** The same ledger with a new purchase price for an article, and for its past purchases when asked. */
+function reprice(d,p,cost,past){
+ const old=new Set(past?sameBuys(d,p).map(t=>t.id):[]);
+ return {...d,products:d.products.map(x=>x.id===p.id?{...x,cost}:x),entries:d.entries.map(t=>old.has(t.id)?{...t,amount:t.qty*cost}:t)};
 }
 const inside=(date,range)=>!range||!range.start||(date>=range.start&&date<=range.end);
 /**
@@ -109,7 +119,7 @@ function calc(d,range=null,shared=false){
  function take(k,n){
   if(n===0)return 0;
   const a=stock.get(k);
-  check(shared||a.q>=n,'Stock insuffisant pour '+a.p.name+' (disponible '+a.q+', demandé '+n+'). Vérifie aussi les dates du journal.');
+  check(shared||a.q>=n,'Stock insuffisant pour '+a.p.name+' (disponible '+a.q+', demandé '+n+').');
   // Allocate from the cost at the last purchase. Round cumulative consumption once per article. Missing units carry no cost.
   const have=Math.max(0,a.q),used=Math.min(have,n),before=a.cost;
   if(used>0)a.cost=a.basisCost-Math.round(a.basisCost*(a.basisQty-(have-used))/a.basisQty);
@@ -173,6 +183,6 @@ function apply(d,changes){
  const list=(old,kind)=>{const m=new Map(old.map(o=>[kind+o.id,o]));for(const [k,v] of changes)if(k.startsWith(kind)){if(v===null)m.delete(k);else m.set(k,JSON.parse(v));}return [...m.values()];};
  const fx=changes.get('s/fx');return order({...d,products:list(d.products,'p/'),entries:list(d.entries,'e/'),fx:fx?Number(fx):d.fx});
 }
-return {ICONS,today,id,blank,initial,newPrice,code,validCode,badCode,gtin,calc,gap,amounts,validDate,validFX,inside,isItem,needs,checkProduct,checkEntry,order,csv,kindName,check,flat,split,apply};
+return {today,id,blank,initial,newPrice,code,validCode,badCode,gtin,calc,gap,amounts,unit,sameBuys,reprice,validDate,validFX,inside,isItem,needs,checkProduct,checkEntry,order,csv,kindName,check,flat,split,apply};
 })();
 if(typeof module!=='undefined')module.exports=L;

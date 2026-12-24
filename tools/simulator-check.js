@@ -8,7 +8,7 @@ addEventListener('load',()=>setTimeout(async()=>{
   const bars='101'+[...s.slice(1,7)].map((n,i)=>set[i]==='L'?A[n]:rev(inv(A[n]))).join('')+'01010'+[...s.slice(7)].map(n=>inv(A[n])).join('')+'101';
   [...bars].forEach((b,i)=>{if(b==='1')g.fillRect(100+i*5,50,5,200);});
   r.code=await Scan.read(g.getImageData(0,0,700,300));r.camera=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);r.plugins=Object.keys(Capacitor.Plugins);
-  commit(put('products',{id:'essai',name:'Essai magnésium',detail:'90 gélules',icon:'capsule',price:2490,low:2,code:r.code,supply:false,uses:{}}),'Produit ajouté');
+  commit(put('products',{id:'essai',name:'Essai magnésium',detail:'90 gélules',price:2490,low:2,code:r.code,supply:false,uses:{}}),'Produit ajouté');
   commit(put('entries',{...L.blank('buy','EUR',1),pid:'essai',qty:8,amount:6400}),'Achat enregistré');r.fonts=[...document.fonts].map(f=>f.family+' '+f.status);
   await new Promise(ok=>setTimeout(ok,1500));
  }catch(e){r.error=String(e&&e.stack||e);}

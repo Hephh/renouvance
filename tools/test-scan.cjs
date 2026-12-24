@@ -14,8 +14,8 @@ function picture(w,h){const b=bars(CODE),y=Buffer.alloc(w*h,150),k=w/1280*3.4,a=
   await p.goto(srv.url);const t=Date.now();await p.click('.press[data-act=scan]');if(process.argv[2]){await p.waitForSelector('#scan.on',{timeout:8000}).catch(()=>{});await p.screenshot({path:process.argv[2]});}
   await p.waitForSelector('#code');assert.equal(await p.inputValue('#code'),CODE);console.log('Caméra : lu en '+(Date.now()-t)+' ms, moteur compris.');
   assert.equal(await p.evaluate(()=>document.querySelector('#scan').hidden&&!document.querySelector('video')),true);
-  await p.fill('#name','Produit test');await p.fill('#price','19,90');await p.click('#sheet button[type=submit]');await p.waitForSelector('text=Entrer en stock');await p.click('[data-act=close]');await p.waitForTimeout(300);
-  await p.click('#nav [data-act=scan]');await p.waitForSelector('#sheet-title:has-text("Produit test")');console.log('Le même code ouvre la fiche existante.');
+  await p.fill('#name','Produit test');await p.fill('#price','19,90');await p.click('#sheet button[type=submit]');await p.waitForSelector('text=Ajouter du stock');await p.click('[data-act=close]');await p.waitForTimeout(300);
+  await p.click('#nav [data-act=scan]');await p.waitForSelector('#have');assert.match(await p.textContent('.heading'),/Produit test/);console.log('Le même code retrouve le produit et demande la quantité.');
   const image=await p.evaluate(async([a,w,h])=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),d=g.createImageData(w,h);const y=atob(a);for(let i=0;i<w*h;i++){d.data.fill(y.charCodeAt(i),i*4,i*4+3);d.data[i*4+3]=255;}g.putImageData(d,0,0);return c.toDataURL('image/jpeg',.7).split(',')[1];},[y.toString('base64'),w,h]);
   assert.equal(await p.evaluate(async s=>Scan.read(new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))]),true),image),CODE);console.log('Photo JPEG : lue.');assert.deepEqual(errors,[]);
  }finally{await b.close();srv.close();fs.rmSync(dir,{recursive:true});}

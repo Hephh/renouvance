@@ -32,8 +32,8 @@ const Vault=(()=>{
  async function invitation(secret,base){const b=join(secret,enc.encode(base));return MARK+text(join((await digest(b)).slice(0,3),b));}
  /** Secret and address found in a message, even with other words around the code. */
  async function read(message){
-  const said=String(message||''),msg='Cette invitation est incomplète. Copie de nouveau le message entier.',m=/RENOUVANCE1\.([A-Za-z0-9_-]{30,600})/.exec(said);
-  L.check(m,said.includes(MARK)?msg:'Aucune invitation Renouvance dans ce texte. Le code commence par RENOUVANCE1.');
+  const said=String(message||''),msg='Invitation incomplète.',m=/RENOUVANCE1\.([A-Za-z0-9_-]{30,600})/.exec(said);
+  L.check(m,said.includes(MARK)?msg:'Aucune invitation Renouvance dans ce texte (code commençant par RENOUVANCE1).');
   let all;try{all=bytes(m[1]);}catch(e){throw Error(msg);}const b=all.slice(3),sum=await digest(b);
   L.check(b.length>=20&&[0,1,2].every(i=>sum[i]===all[i]),msg);return {secret:b.slice(0,16),base:dec.decode(b.slice(16))};
  }
@@ -46,8 +46,8 @@ const Wire={
  ok:h=>h.endsWith('.firebaseio.com')||h.endsWith('.firebasedatabase.app'),
  /** Checks the address typed by the reader and keeps the part that names the database. */
  address(typed){
-  let s=typed.trim(),u;if(!s.includes('://'))s='https://'+s;try{u=new URL(s);}catch(e){throw Error('Cette adresse est incomplète.');}
-  L.check(!u.hostname.endsWith('google.com'),'C’est l’adresse de la page Firebase. Copie plutôt celle de ta base, qui finit par firebasedatabase.app ou firebaseio.com.');
+  let s=typed.trim(),u;if(!s.includes('://'))s='https://'+s;try{u=new URL(s);}catch(e){throw Error('Adresse incomplète.');}
+  L.check(!u.hostname.endsWith('google.com'),'Adresse de la console Firebase. Adresse attendue : firebasedatabase.app ou firebaseio.com.');
   L.check(u.protocol==='https:'&&!u.username&&Wire.ok(u.hostname),'L’adresse doit finir par firebasedatabase.app ou firebaseio.com.');return 'https://'+u.host;
  },
  async send(base,method,path,query='',body){
@@ -261,9 +261,9 @@ const Sync=(()=>{
  const explain=f=>async(...a)=>{
   try{return await f(...a);}
   catch(e){
-   if(e instanceof Refused)throw Error(e.code===401?'La base refuse l’accès. Vérifie que les règles Renouvance sont bien publiées.':e.code===404?'Aucune base à cette adresse.':`La base a répondu par une erreur (${e.code}). Réessaie dans un instant.`);
+   if(e instanceof Refused)throw Error(e.code===401?'Accès refusé par la base. Règles Renouvance non publiées ?':e.code===404?'Aucune base à cette adresse.':`Erreur de la base (${e.code}).`);
    if(e instanceof Closed)throw Error('Le code vient d’être changé depuis un autre téléphone.');
-   if(e instanceof TypeError||e.name==='AbortError')throw Error('Pas de connexion avec la base. Vérifie Internet et l’adresse.');
+   if(e instanceof TypeError||e.name==='AbortError')throw Error('Base injoignable.');
    throw e;
   }
  };
@@ -274,7 +274,7 @@ const Sync=(()=>{
   const base=Wire.address(address),v=await Vault.open(Vault.random(16));
   // Refuses a database that everybody can read, then checks that the rules let the space work.
   let wide=true;try{await Wire.send(base,'GET','/','shallow=true');}catch(e){if(e.code!==401)throw e;wide=false;}
-  L.check(!wide,'Ta base est ouverte à tout le monde. Colle les règles Renouvance dans l’onglet des règles, publie-les, puis réessaie.');
+  L.check(!wide,'Base ouverte à tous. Règles Renouvance à publier avant de continuer.');
   await Wire.send(base,'GET',`/renouvance/${v.room}/t`);
   Store.keepAside(true);begin(v,base,phone);s.recs.meta={t:tick(),h:'',k:'{"v":1}',dirty:1};present(true);
   try{await push();}catch(e){forget();Store.keepAside(false);throw e;}start();
@@ -282,7 +282,7 @@ const Sync=(()=>{
  /** Content of a space before joining it. */
  async function preview(message){
   const c=await Vault.read(message),base=Wire.address(c.base),v=await Vault.open(c.secret),all=await list(v,await Wire.send(base,'GET',`/renouvance/${v.room}/r`)),known=new Map(all.map(g=>[g.key,g])),meta=known.get('meta');
-  L.check(meta&&meta.text,'Cet espace n’existe plus. Demande une nouvelle invitation.');L.check(!closedBy(meta),'Ce code a été remplacé. Demande la nouvelle invitation.');
+  L.check(meta&&meta.text,'Espace supprimé. Nouvelle invitation nécessaire.');L.check(!closedBy(meta),'Code remplacé. Nouvelle invitation nécessaire.');
   // After a change of code, this phone already shares the history of the space.
   const again=on()&&state==='closed',there=all.filter(g=>g.text!=null);
   return {v,base,all,again,lines:there.filter(g=>g.key.startsWith('e/')).length,phones:there.filter(g=>g.key.startsWith('d/')&&g.key!=='d/'+s.device).map(g=>JSON.parse(g.text).name),
