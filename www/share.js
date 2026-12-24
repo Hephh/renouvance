@@ -18,8 +18,8 @@ const Share=(()=>{
  }
  function create(){
   sheet('Créer un espace partagé',`${note('Un seul téléphone crée l’espace. Compte Google nécessaire, offre gratuite de Firebase suffisante.')}<ol class="steps tall">
-  ${step(1,'Projet Firebase','Nom libre, sans Google Analytics.',`<a class="chip on" href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">${icon('web',18)}Ouvrir Firebase</a>`)}
-  ${step(2,'Base de données','Realtime Database, région Belgique, mode verrouillé.')}
+  ${step(1,'Projet Firebase','Projet existant ou nouveau, sans Google Analytics.',`<a class="chip on" href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">${icon('web',18)}Ouvrir Firebase</a>`)}
+  ${step(2,'Base de données','Base existante ou nouvelle : Realtime Database, région Belgique, mode verrouillé.')}
   ${step(3,'Règles d’accès','À coller et publier dans l’onglet Règles, à la place des règles existantes.',soft('rules','Copier les règles','copy'))}
   ${step(4,'Adresse de la base','Affichée dans l’onglet Données.')}</ol>
   ${field('url','Adresse de la base','',{max:200,hint:'https://….firebasedatabase.app',end:paste('url'),autocapitalize:'none',spellcheck:'false'})}${named()}`,submit('Créer l’espace'));

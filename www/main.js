@@ -1,7 +1,7 @@
 'use strict';
 /* Screens, forms and actions. */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
-const VERSION='1.0.0';
+const VERSION='1.0.1';
 
 /* Numbers and words */
 const group=n=>(n<0?'−':'')+String(Math.abs(n)).replace(/\B(?=(\d{3})+$)/g,'\u202f');

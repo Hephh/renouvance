@@ -61,8 +61,9 @@ const Wire={
 
 const Sync=(()=>{
  const CHUNK=120,ZERO='0000000000000.0000';
- /** Rules to paste in the database. Only somebody who knows the address of a space can reach it. */
- const RULES=JSON.stringify({rules:{renouvance:{$espace:{'.read':'$espace.length === 43','.write':'$espace.length === 43','.validate':"newData.hasChildren(['t'])",
+ /** Rules to paste in the database. Only somebody who knows the address of a space can reach it.
+  * They hold for every application that stores its spaces this way, so that one database can serve several of them. */
+ const RULES=JSON.stringify({rules:{$application:{$espace:{'.read':'$espace.length === 43','.write':'$espace.length === 43','.validate':"newData.hasChildren(['t'])",
   t:{'.validate':'newData.val() === now'},r:{'.indexOn':'u','.validate':'newData.hasChildren()',$fiche:{'.validate':"$fiche.length === 22 && newData.hasChildren(['d', 'u'])",
   d:{'.validate':'newData.isString() && newData.val().length < 8000'},u:{'.validate':'newData.val() === now'},$autre:{'.validate':false}}},$autre:{'.validate':false}}}}},null,2);
  const hooks={state(){},merged(){}};

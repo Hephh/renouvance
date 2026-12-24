@@ -1,6 +1,6 @@
 {
   "name": "renouvance",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Comptes et stock Renouvance, avec scan des codes-barres",
   "scripts": {

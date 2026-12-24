@@ -26,7 +26,7 @@ Prix d’achat et prix de vente modifiables depuis la fiche du produit, à chaqu
 
 Comptes stockés sur le téléphone. **Réglages**, **Sauvegarder** produit un fichier non chiffré. La suppression de l’application efface les comptes.
 
-**Synchronisation** : comptes communs à plusieurs téléphones par une base Firebase privée, chiffrés avant envoi.
+**Synchronisation** : comptes communs à plusieurs téléphones par une base Firebase privée, chiffrés avant envoi. Une même base peut servir à plusieurs applications de ce type : les règles copiées depuis l’application les couvrent toutes, chacune dans son propre dossier et avec sa propre clé.
 
 ## Installation sur iPhone
 
