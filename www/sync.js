@@ -336,7 +336,7 @@ const Sync=(()=>{
   phones:()=>Object.entries(s.recs).filter(([k,r])=>k.startsWith('d/')&&!r.gone&&card_(r)).map(([k,r])=>({...card_(r),me:k==='d/'+s.device})).sort((a,b)=>b.me-a.me||b.seen-a.seen),
   status(){
    const n=pending(),wait=n?`, ${n} modification${n>1?'s':''} à envoyer`:'';
-   return {off:'Désactivée',live:n?'Envoi en cours':'À jour, en direct',connecting:'Connexion'+wait,denied:'Accès refusé par la base'+wait,closed:'Le code a changé, il faut une nouvelle invitation'}[state]||'Hors ligne'+wait;
+   return {off:'Désactivée',live:n?'Envoi en cours':'À jour, en direct',connecting:'Connexion'+wait,denied:'Accès refusé par la base'+wait,closed:'Code modifié, nouvelle invitation nécessaire'}[state]||'Hors ligne'+wait;
   }
  };
 })();

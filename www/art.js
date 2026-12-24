@@ -1,5 +1,5 @@
 'use strict';
-/* Drawings: line icons, the seal and the wordmark traced from the logo, and the jars of the shelf. */
+/* Drawings: line icons, the seal and the wordmark traced from the logo. */
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const paths={
  home:'M4 10.4 12 4l8 6.4V20h-5.5v-6h-5v6H4Z',
@@ -8,8 +8,6 @@ const paths={
  report:'M5 20v-6.5M12 20V4M19 20V9.5',
  plus:'M12 5v14M5 12h14',
  minus:'M5 12h14',
- in:'M18 6 6 18M6 9v9h9',
- outward:'M6 18 18 6M9 6h9v9',
  buy:'M5 8h14l1 12H4ZM9 8V6.5a3 3 0 0 1 6 0V8',
  cost:'M6 3.5h12v17l-3-1.7-3 1.7-3-1.7-3 1.7ZM9.5 12h5M9.5 8.5h5',
  out:'M12 4H5v16h7M10 12h10M16 8l4 4-4 4',
@@ -25,23 +23,18 @@ const paths={
  trash:'M4.5 7h15M9 7V4h6v3M6.5 7l1 13h9l1-13M10.5 11v5M13.5 11v5',
  copy:'M9 9h11v11H9ZM5.5 15H4V4h11v1.5',
  search:'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M15.5 15.5 20 20',
- drop:'M12 3.5c-1 3-6 7-6 11.2a6 6 0 0 0 12 0C18 10.5 13 6.5 12 3.5Z',
  box:'M4 9h16v11H4ZM5.5 4.5h13L20 9H4ZM10 13h4',
  save:'M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 16v4h15v-4',
  open:'M12 15V4M7.5 8.5 12 4l4.5 4.5M4.5 16v4h15v-4',
  undo:'M4.5 5v6h6M5 11a7.5 7.5 0 1 1 .5 5.5',
- swap:'M4 8.5h15M15.5 5 19 8.5 15.5 12M20 15.5H5M8.5 12 5 15.5 8.5 19',
- info:'M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0M12 11.5V16M12 8v.2',
  file:'M6 3.5h8L18.5 8v12.5H6ZM14 3.5V8h4.5M9 12.5h6M9 16h6',
  warn:'M12 4.5 3 20h18ZM12 10.5v4M12 17v.2',
  eye:'M2.5 12q9.5-13 19 0-9.5 13-19 0M14.8 12a2.8 2.8 0 1 1-5.6 0 2.8 2.8 0 1 1 5.6 0',
  hide:'M4 4l16 16M10 6.2q6.5-1 11.5 5.8-1.2 1.7-2.6 2.9M6.5 7.8Q4.3 9.3 2.5 12q6 8 13 5.6',
  sync:'M4.5 11a7.5 7.5 0 0 1 13.4-4M18.5 3.5V7.5h-4M19.5 13a7.5 7.5 0 0 1-13.4 4M5.5 20.5v-4h4',
  away:'M4.5 11a7.5 7.5 0 0 1 9.5-6M19.5 13a7.5 7.5 0 0 1-10.5 5.7M4 4l16 16',
- phones:'M4 3.5h9v17H4ZM16 7.5h4v13h-4M7.5 17.5h2',
  share:'M12 15V4M8 7.5 12 3.5l4 4M7 11H5v9.5h14V11h-2',
  web:'M3.5 5h17v14h-17ZM3.5 9h17M6.5 7h.2',
- scales:'M12 4v16M7.5 20h9M5 7l7-2 7 2M5 7l-2.5 6h5ZM19 7l-2.5 6h5Z',
  paste:'M8.5 5H5v15.5h14V5h-3.5M8.5 3.5h7v3.5h-7Z',
  scan:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7.5 8.5v7M10.5 8.5v7M13.5 8.5v7M16.5 8.5v7',
  torch:'M8 3.5h8v4l-2 3v10h-4v-10l-2-3ZM8 7.5h8M12 13v2',
