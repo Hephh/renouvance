@@ -1,0 +1,38 @@
+name: Application iPhone
+on:
+  workflow_dispatch:
+  push:
+    paths: ['www/**', 'ios/**', 'package-lock.json', 'capacitor.config.json', '.github/workflows/iphone.yml']
+permissions:
+  contents: read
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node tools/check.cjs
+      - run: npx cap sync ios
+      # No signature here: it is added on the computer that installs the application.
+      - name: Compiler pour iPhone
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build | tail -30
+          exit ${PIPESTATUS[0]}
+      - name: Emballer
+        run: |
+          mkdir -p sortie/Payload && cp -R build/Build/Products/Release-iphoneos/App.app sortie/Payload/
+          cd sortie && zip -qry Renouvance-1.0.0.ipa Payload && ls -la
+      - uses: actions/upload-artifact@v4
+        with: { name: Renouvance-iPhone, path: sortie/Renouvance-1.0.0.ipa, if-no-files-found: error }
+      # Opens the same screens in the simulator, with a small check that is never part of the application above.
+      - name: Essayer dans le simulateur
+        run: bash tools/simulator.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: captures-simulateur, path: captures, if-no-files-found: ignore }

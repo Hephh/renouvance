@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Renouvance</string>
+    <string name="title_activity_main">Renouvance</string>
+    <string name="package_name">fr.renouvance.comptes</string>
+    <string name="custom_url_scheme">fr.renouvance.comptes</string>
+</resources>

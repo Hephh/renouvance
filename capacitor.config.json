@@ -1,0 +1,11 @@
+{
+  "appId": "fr.renouvance.comptes",
+  "appName": "Renouvance",
+  "webDir": "www",
+  "backgroundColor": "#172638",
+  "ios": { "contentInset": "never", "scrollEnabled": false },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#172638", "showSpinner": false },
+    "SystemBars": { "style": "DARK" }
+  }
+}

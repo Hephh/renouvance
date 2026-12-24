@@ -1,0 +1,25 @@
+{
+  "name": "renouvance",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Comptes et stock Renouvance, avec scan des codes-barres",
+  "scripts": {
+    "start": "node tools/serve.cjs 8080",
+    "test": "node tools/check.cjs && node tools/test-scan.cjs && node tools/test-sync.cjs",
+    "icons": "node tools/icons.cjs",
+    "sync": "cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/app": "^8.1.3",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/filesystem": "^8.1.7",
+    "@capacitor/haptics": "^8.0.3",
+    "@capacitor/ios": "^8.7.2",
+    "@capacitor/share": "^8.0.4",
+    "@capacitor/splash-screen": "^8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2"
+  }
+}
